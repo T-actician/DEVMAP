@@ -1,0 +1,88 @@
+import { useCallback, useEffect, useMemo } from 'react';
+import { Background, BackgroundVariant, MarkerType, ReactFlow, ReactFlowProvider, useReactFlow, useViewport, type Edge, type Node } from '@xyflow/react';
+import '@xyflow/react/dist/style.css';
+import { Diamond, Flag, LayoutGrid, MousePointer2, Play, Plus, Type } from 'lucide-react';
+import StepNode from './StepNode';
+import { useActiveMap, useStore } from '../lib/store';
+import { stepNumbers } from '../lib/layout';
+import type { StepData } from '../types';
+
+const nodeTypes = { devmap: StepNode };
+
+function Inner() {
+  const m = useActiveMap();
+  const s = useStore();
+  const rf = useReactFlow();
+
+  const nums = useMemo(() => (m ? stepNumbers(m.nodes, m.edges) : {}), [m?.nodes, m?.edges]);
+  const currentId = useMemo(() => {
+    if (!m) return null;
+    return Object.entries(nums).sort((a, b) => a[1] - b[1]).map(([id]) => m.nodes.find((n) => n.id === id)!).find((n) => !n.data.done)?.id ?? null;
+  }, [m?.nodes, nums]);
+
+  const nodes = useMemo(
+    () => (m?.nodes ?? []).map((n) => ({ ...n, selected: s.selIds.includes(n.id), data: { ...n.data, _num: nums[n.id], _current: n.id === currentId } })) as Node<StepData>[],
+    [m?.nodes, s.selIds, nums, currentId],
+  );
+  const edges = useMemo(
+    () => (m?.edges ?? []).map((e) => ({ ...e, selected: s.selEdgeIds.includes(e.id), type: 'smoothstep', animated: false, markerEnd: { type: MarkerType.ArrowClosed, width: 16, height: 16 }, labelBgPadding: [8, 4] as [number, number], labelBgBorderRadius: 6 })) as Edge[],
+    [m?.edges, s.selEdgeIds],
+  );
+
+  useEffect(() => { const t = setTimeout(() => rf.fitView({ padding: 0.18, duration: 350 }), 60); return () => clearTimeout(t); }, [m?.id, rf]);
+  useEffect(() => {
+    if (!s.focusTick) return;
+    if (s.focusId) { const n = m?.nodes.find((x) => x.id === s.focusId); if (n) rf.setCenter(n.position.x + 120, n.position.y + 40, { zoom: Math.max(rf.getZoom(), 0.9), duration: 400 }); }
+    else rf.fitView({ padding: 0.18, duration: 400 });
+  }, [s.focusTick]); // eslint-disable-line
+
+  const onBeforeDelete = useCallback(async ({ nodes: ns, edges: es }: { nodes: Node[]; edges: Edge[] }) => {
+    if (ns.length) s.deleteNodes(ns.map((n) => n.id)); else if (es.length) s.deleteEdges(es.map((e) => e.id));
+    return false;
+  }, [s.deleteNodes, s.deleteEdges]); // eslint-disable-line
+
+  if (!m) return <div className="empty">No map selected. Create one from Quick Actions.</div>;
+  const selected = s.selIds.length === 1 ? s.selIds[0] : undefined;
+  const tool = (icon: React.ReactNode, title: string, fn: () => void) => <button className="tool" title={title} onClick={fn}>{icon}</button>;
+
+  return (
+    <div className="canvas">
+      <ReactFlow
+        nodes={nodes} edges={edges} nodeTypes={nodeTypes}
+        onNodesChange={s.onNodesChange as never} onEdgesChange={s.onEdgesChange}
+        onConnect={s.onConnect} onReconnect={s.onReconnect} onNodeDragStart={s.onDragStart}
+        onBeforeDelete={onBeforeDelete as never} deleteKeyCode={['Backspace', 'Delete']}
+        onPaneClick={() => s.select(null)}
+        fitView minZoom={0.2} maxZoom={2} snapToGrid snapGrid={[10, 10]}
+        proOptions={{ hideAttribution: true }} defaultEdgeOptions={{ type: 'smoothstep' }}
+        selectionKeyCode="Shift" multiSelectionKeyCode={['Control', 'Meta']}
+      >
+        <Background variant={BackgroundVariant.Dots} gap={22} size={1.3} />
+      </ReactFlow>
+      <div className="palette">
+        {tool(<MousePointer2 size={18} />, 'Select / drag nodes', () => s.select(null))}
+        {tool(<Plus size={18} />, 'Add step (after selected)', () => s.insertNode('step', selected))}
+        {tool(<Diamond size={18} />, 'Add decision', () => s.insertNode('decision', selected))}
+        {tool(<Type size={18} />, 'Add note', () => s.insertNode('note'))}
+        {tool(<Play size={18} />, 'Add start', () => s.insertNode('start'))}
+        {tool(<Flag size={18} />, 'Add finish', () => s.insertNode('end'))}
+        {tool(<LayoutGrid size={18} />, 'Auto layout', s.relayout)}
+      </div>
+    </div>
+  );
+}
+
+export function CanvasZoomBar() {
+  const rf = useReactFlow(); const { zoom } = useViewport();
+  return (
+    <div className="zoombar">
+      <button onClick={() => rf.zoomOut({ duration: 150 })}>−</button>
+      <span>{Math.round(zoom * 100)}%</span>
+      <button onClick={() => rf.zoomIn({ duration: 150 })}>+</button>
+      <button onClick={() => rf.fitView({ padding: 0.18, duration: 300 })} title="Fit view">⤢</button>
+    </div>
+  );
+}
+
+export default function Canvas() { return <Inner />; }
+export { ReactFlowProvider };

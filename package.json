@@ -1,0 +1,74 @@
+{
+  "name": "devmap",
+  "productName": "DEVMAP",
+  "version": "1.0.0",
+  "description": "DEVMAP - Your Intelligence, Mapped. Local-first developer knowledge & workflow mapping.",
+  "author": "T-actician",
+  "license": "MIT",
+  "private": true,
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "concurrently -k \"vite\" \"wait-on http://localhost:5173 && cross-env DEVMAP_DEV=1 electron .\"",
+    "web": "vite",
+    "build": "tsc --noEmit && vite build",
+    "start": "npm run build && electron .",
+    "dist": "npm run build && electron-builder --win --publish never",
+    "release": "npm run build && electron-builder --win --publish always"
+  },
+  "build": {
+    "appId": "com.tactician.devmap",
+    "productName": "DEVMAP",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**",
+      "electron/**",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "T-actician",
+        "repo": "DEVMAP"
+      }
+    ]
+  },
+  "dependencies": {
+    "@dagrejs/dagre": "^3.1.5",
+    "@xyflow/react": "^12.12.1",
+    "electron-updater": "^6.8.11",
+    "lucide-react": "^1.90.0",
+    "mammoth": "^1.13.1",
+    "minisearch": "^7.2.0",
+    "pdf-parse": "^2.4.5",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "concurrently": "^10.1.0",
+    "cross-env": "^10.1.0",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "wait-on": "^9.5.1"
+  }
+}
