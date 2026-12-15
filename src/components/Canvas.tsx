@@ -29,11 +29,11 @@ function Inner() {
     [m?.edges, s.selEdgeIds],
   );
 
-  useEffect(() => { const t = setTimeout(() => rf.fitView({ padding: 0.18, duration: 350 }), 60); return () => clearTimeout(t); }, [m?.id, rf]);
+  useEffect(() => { const t = setTimeout(() => rf.fitView({ padding: 0.12, minZoom: 0.7, maxZoom: 1.1, duration: 350 }), 60); return () => clearTimeout(t); }, [m?.id, rf]);
   useEffect(() => {
     if (!s.focusTick) return;
     if (s.focusId) { const n = m?.nodes.find((x) => x.id === s.focusId); if (n) rf.setCenter(n.position.x + 120, n.position.y + 40, { zoom: Math.max(rf.getZoom(), 0.9), duration: 400 }); }
-    else rf.fitView({ padding: 0.18, duration: 400 });
+    else rf.fitView({ padding: 0.12, minZoom: 0.7, maxZoom: 1.1, duration: 400 });
   }, [s.focusTick]); // eslint-disable-line
 
   const onBeforeDelete = useCallback(async ({ nodes: ns, edges: es }: { nodes: Node[]; edges: Edge[] }) => {
@@ -53,7 +53,7 @@ function Inner() {
         onConnect={s.onConnect} onReconnect={s.onReconnect} onNodeDragStart={s.onDragStart}
         onBeforeDelete={onBeforeDelete as never} deleteKeyCode={['Backspace', 'Delete']}
         onPaneClick={() => s.select(null)}
-        fitView minZoom={0.2} maxZoom={2} snapToGrid snapGrid={[10, 10]}
+        fitView fitViewOptions={{ padding: 0.12, minZoom: 0.7, maxZoom: 1.1 }} minZoom={0.2} maxZoom={2} snapToGrid snapGrid={[10, 10]}
         proOptions={{ hideAttribution: true }} defaultEdgeOptions={{ type: 'smoothstep' }}
         selectionKeyCode="Shift" multiSelectionKeyCode={['Control', 'Meta']}
       >
@@ -79,7 +79,7 @@ export function CanvasZoomBar() {
       <button onClick={() => rf.zoomOut({ duration: 150 })}>−</button>
       <span>{Math.round(zoom * 100)}%</span>
       <button onClick={() => rf.zoomIn({ duration: 150 })}>+</button>
-      <button onClick={() => rf.fitView({ padding: 0.18, duration: 300 })} title="Fit view">⤢</button>
+      <button onClick={() => rf.fitView({ padding: 0.12, minZoom: 0.7, maxZoom: 1.1, duration: 300 })} title="Fit view">⤢</button>
     </div>
   );
 }

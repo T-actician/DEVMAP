@@ -68,7 +68,10 @@ function resolve(nodes: FlowNode[], edges: FlowEdge[], ref?: string): FlowNode |
 const sameGraph = (a: { nodes: FlowNode[]; edges: FlowEdge[] }, b: { nodes: FlowNode[]; edges: FlowEdge[] }) =>
   JSON.stringify([a.nodes.map((n) => [n.id, n.position, n.data]), a.edges.map((e) => [e.source, e.target, e.label])]) === JSON.stringify([b.nodes.map((n) => [n.id, n.position, n.data]), b.edges.map((e) => [e.source, e.target, e.label])]);
 
+export interface ConfirmReq { title: string; message: string; confirmLabel?: string; danger?: boolean; onConfirm: () => void }
+
 interface State {
+  confirmReq: ConfirmReq | null; ask(r: ConfirmReq): void; closeConfirm(): void;
   ws: Workspace; loaded: boolean; page: Page; query: string; tab: 'map' | 'workflow' | 'knowledge';
   selIds: string[]; selEdgeIds: string[]; past: Snap[]; future: Snap[]; lastEdit: { key: string; t: number };
   saveStatus: 'saved' | 'saving'; modal: Modal; aiOpen: boolean; toast: string | null; focusId: string | null; focusTick: number;
@@ -99,6 +102,7 @@ export const useStore = create<State>((set, get) => {
   const defaultTitle: Record<NodeKind, string> = { start: 'Start', end: 'Finish', step: 'New step', decision: 'Decision?', note: 'Note' };
 
   return {
+    confirmReq: null, ask: (r) => set({ confirmReq: r }), closeConfirm: () => set({ confirmReq: null }),
     ws: seedWorkspace(), loaded: false, page: 'dashboard', query: '', tab: 'map', selIds: [], selEdgeIds: [], past: [], future: [], lastEdit: { key: '', t: 0 },
     saveStatus: 'saved', modal: null, aiOpen: false, toast: null, focusId: null, focusTick: 0, update: { state: 'idle' },
 

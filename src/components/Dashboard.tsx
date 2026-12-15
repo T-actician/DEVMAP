@@ -22,7 +22,7 @@ export function Ring({ pct, size = 120 }: { pct: number; size?: number }) {
 
 function Outline() {
   const m = useActiveMap();
-  const { ws, select, selIds, insertNode, openMap, duplicateMap, deleteMap, setModal, tab } = useStore();
+  const { ws, select, selIds, insertNode, openMap, duplicateMap, deleteMap, setModal, tab, ask } = useStore();
   if (!m) return null;
   const nums = stepNumbers(m.nodes, m.edges);
   const steps = m.nodes.filter((n) => nums[n.id]).sort((a, b) => nums[a.id] - nums[b.id]);
@@ -47,7 +47,7 @@ function Outline() {
       <button className="o-act" onClick={() => setModal({ type: 'mapinfo' })}><Pencil size={15} /> Edit Map</button>
       <button className="o-act" onClick={() => duplicateMap(m.id)}><Copy size={15} /> Duplicate</button>
       {m.kind === 'project' && <button className="o-act" onClick={() => setModal({ type: 'insertWf' })}><Network size={15} /> Insert Workflow</button>}
-      <button className="o-act danger" onClick={() => confirm(`Delete "${m.name}"? This cannot be undone.`) && deleteMap(m.id)}><Trash2 size={15} /> Delete</button>
+      <button className="o-act danger" onClick={() => ask({ title: 'Delete map', message: `Delete “${m.name}”? This cannot be undone.`, confirmLabel: 'Delete', danger: true, onConfirm: () => deleteMap(m.id) })}><Trash2 size={15} /> Delete</button>
       {tab === 'map' && null}
     </aside>
   );
@@ -93,7 +93,7 @@ function WorkflowView() {
     <div className="listview">
       {steps.map((n) => (
         <div key={n.id} className={`lv-item ${selIds.includes(n.id) ? 'on' : ''} ${n.data.done ? 'done' : ''}`} onClick={() => select(n.id)}>
-          <span className="o-num">{nums[n.id]}</span><span className="lv-ico"><NodeIcon name={n.data.icon} size={20} /></span>
+          <span className="o-num">{nums[n.id]}</span><span className="lv-ico"><NodeIcon name={n.data.icon} size={18} /></span>
           <div className="lv-main">
             <input className="inp inline" value={n.data.title} onClick={(e) => e.stopPropagation()} onChange={(e) => updateNode(n.id, { title: e.target.value }, 'wt' + n.id)} />
             {n.data.commands[0] && <code>{n.data.commands[0]}{n.data.commands.length > 1 ? `  +${n.data.commands.length - 1} more` : ''}</code>}
@@ -135,7 +135,6 @@ export default function Dashboard() {
   return (
     <div className="dash">
       <section className="hero">
-        <div className="avatar">D</div>
         <div className="hero-t"><h1>Welcome back, Developer!</h1><p>Turn your ideas and notes into structured, visual workflows.</p></div>
         <div className="stats">
           <div className="stat s-amber"><FolderOpen size={22} /><b>{projects.length}</b><span>Projects</span></div>
@@ -193,7 +192,7 @@ export default function Dashboard() {
 
         <section className="card">
           <header><h3>Recent Activity</h3></header>
-          {ws.activity.slice(0, 4).map((a) => <div className="act" key={a.id}><i style={{ background: a.color }} /><div><div>{a.text}</div><span className="muted small">{ago(a.at)}</span></div></div>)}
+          {ws.activity.slice(0, 4).map((a) => <div className="act" key={a.id}><span className="ts">[{new Date(a.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}]</span> {a.text}</div>)}
         </section>
       </div>
       {!m && <div className="hint">No active map — create one with “New Project Map”.</div>}

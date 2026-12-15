@@ -24,7 +24,7 @@ export default function StepNode({ id, data, selected }: Props) {
         <>
           <div className="dm-row">
             {k === 'step' && <span className="dm-num">{data._num}</span>}
-            {(k === 'step' || k === 'start' || k === 'end') && <span className="dm-ico"><NodeIcon name={data.icon} size={k === 'step' ? 24 : 18} /></span>}
+            {(k === 'step' || k === 'start' || k === 'end') && <span className="dm-ico"><NodeIcon name={data.icon} size={k === 'step' ? 20 : 16} /></span>}
             <span className="dm-title">{data.title}</span>
             {k === 'step' && (
               <button className={`dm-check ${data.done ? 'on' : ''}`} title={data.done ? 'Mark as not done' : 'Mark as done'} onClick={(e) => { e.stopPropagation(); toggle(id); }}>

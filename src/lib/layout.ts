@@ -2,7 +2,7 @@ import dagre from '@dagrejs/dagre';
 import type { FlowEdge, FlowNode, NodeKind } from '../types';
 
 export const SIZE: Record<NodeKind, { w: number; h: number }> = {
-  start: { w: 170, h: 56 }, end: { w: 170, h: 56 }, step: { w: 250, h: 72 }, decision: { w: 180, h: 96 }, note: { w: 220, h: 70 },
+  start: { w: 170, h: 52 }, end: { w: 170, h: 52 }, step: { w: 260, h: 64 }, decision: { w: 190, h: 104 }, note: { w: 220, h: 64 },
 };
 
 export function autoLayout(nodes: FlowNode[], edges: FlowEdge[]): FlowNode[] {

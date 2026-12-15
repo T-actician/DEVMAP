@@ -77,7 +77,7 @@ function Capture({ mode }: { mode?: 'paste' | 'url' }) {
 
 // ---------------- Version history ----------------
 function History() {
-  const m = useActiveMap(); const { setModal, restoreVersion, deleteVersion, saveVersion, notify } = useStore();
+  const m = useActiveMap(); const { setModal, restoreVersion, deleteVersion, saveVersion, notify, ask } = useStore();
   if (!m) return null;
   return (
     <Modal title={`Version history · ${m.name}`} onClose={() => setModal(null)}>
@@ -86,7 +86,7 @@ function History() {
         {m.versions.length === 0 && <p className="muted">No versions yet. Press Save to create one.</p>}
         {m.versions.map((v) => (
           <div className="vrow" key={v.id}><div><b>{v.label}</b><div className="muted small">{new Date(v.at).toLocaleString()} · {ago(v.at)} · {v.nodes.length} nodes</div></div>
-            <div className="row"><button className="btn sm" onClick={() => { if (confirm('Restore this version? Your current state is saved first.')) { restoreVersion(v.id); setModal(null); } }}><RotateCcw size={13} /> Restore</button><button className="icon-btn" onClick={() => deleteVersion(v.id)}><Trash2 size={14} /></button></div></div>
+            <div className="row"><button className="btn sm" onClick={() => ask({ title: 'Restore version', message: 'Restore this version? Your current state is saved first, so you can undo it.', confirmLabel: 'Restore', onConfirm: () => { restoreVersion(v.id); setModal(null); } })}><RotateCcw size={13} /> Restore</button><button className="icon-btn" onClick={() => deleteVersion(v.id)}><Trash2 size={14} /></button></div></div>
         ))}
       </div>
     </Modal>
@@ -95,7 +95,7 @@ function History() {
 
 // ---------------- Knowledge editor ----------------
 function KnowledgeEditor({ id }: { id: string | null }) {
-  const { ws, setModal, saveKnowledge, deleteKnowledge } = useStore();
+  const { ws, setModal, saveKnowledge, deleteKnowledge, ask } = useStore();
   const existing = ws.knowledge.find((k) => k.id === id);
   const [k, setK] = useState<Knowledge>(existing ?? { id: uid(), title: '', kind: 'note', body: '', commands: [], code: '', codeLang: '', links: [], tech: [], tags: [], favorite: false, createdAt: now(), updatedAt: now() });
   const list = (s: string) => s.split(',').map((x) => x.trim()).filter(Boolean);
@@ -109,7 +109,7 @@ function KnowledgeEditor({ id }: { id: string | null }) {
       <h4>Commands</h4><textarea className="inp code" rows={5} spellCheck={false} value={k.commands.join('\n')} onChange={(e) => setK({ ...k, commands: e.target.value.split('\n') })} />
       <h4>Code / config</h4><textarea className="inp code" rows={6} spellCheck={false} value={k.code} onChange={(e) => setK({ ...k, code: e.target.value })} />
       <h4>Links (label|url per line)</h4><textarea className="inp code" rows={3} spellCheck={false} value={k.links.map((l) => `${l.label}|${l.url}`).join('\n')} onChange={(e) => setK({ ...k, links: e.target.value.split('\n').filter(Boolean).map((l) => { const [a, b] = l.split('|'); return b ? { label: a, url: b } : { label: a, url: a }; }) })} />
-      <footer className="m-foot">{existing && <button className="btn danger" onClick={() => { if (confirm('Delete this item?')) { deleteKnowledge(k.id); setModal(null); } }}><Trash2 size={14} /> Delete</button>}
+      <footer className="m-foot">{existing && <button className="btn danger" onClick={() => ask({ title: 'Delete item', message: `Delete “${k.title}”? This cannot be undone.`, confirmLabel: 'Delete', danger: true, onConfirm: () => { deleteKnowledge(k.id); setModal(null); } })}><Trash2 size={14} /> Delete</button>}
         <button className="btn primary" disabled={!k.title.trim()} onClick={() => { saveKnowledge({ ...k, commands: k.commands.filter((c) => c.trim()) }); setModal(null); }}>Save</button></footer>
     </Modal>
   );
@@ -167,4 +167,23 @@ export default function Modals() {
     case 'insertWf': return <InsertWf />;
     case 'mapinfo': return <MapInfo />;
   }
+}
+
+export function ConfirmDialog() {
+  const req = useStore((s) => s.confirmReq); const close = useStore((s) => s.closeConfirm);
+  useEffect(() => {
+    if (!req) return;
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); else if (e.key === 'Enter') { e.preventDefault(); const f = req.onConfirm; close(); f(); } };
+    window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k);
+  }, [req, close]);
+  if (!req) return null;
+  return (
+    <div className="overlay top" onMouseDown={(e) => e.target === e.currentTarget && close()}>
+      <div className="modal confirm" role="alertdialog" aria-modal="true">
+        <header><h2>{req.title}</h2><button className="icon-btn" onClick={close}><X size={18} /></button></header>
+        <div className="m-body"><p className="confirm-msg">{req.message}</p>
+          <footer className="m-foot"><button className="btn ghost" onClick={close}>Cancel</button><button className={`btn ${req.danger ? 'danger' : 'primary'}`} autoFocus onClick={() => { const f = req.onConfirm; close(); f(); }}>{req.confirmLabel || 'Confirm'}</button></footer></div>
+      </div>
+    </div>
+  );
 }

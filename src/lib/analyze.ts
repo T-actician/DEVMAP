@@ -50,14 +50,18 @@ export function detectTech(text: string): string[] {
   return Object.keys(TECH).filter((k) => TECH[k].re.test(text));
 }
 
-const CMD_RE = /^(git|gh|npm|npx|pnpm|yarn|docker|docker-compose|kubectl|supabase|vercel|netlify|firebase|pip3?|python3?|node|cd|mkdir|touch|cp|mv|rm|ls|cat|curl|wget|sudo|apt(-get)?|brew|choco|winget|cargo|rustup|go|code|ssh|scp|chmod|export|set|cmake|make|dotnet|flutter|prisma|crontab|heroku|ollama|wrangler|aws|source|echo|tsc|vite|electron-builder)\b\s*\S*/i;
+const CMD_RE = /^(git|gh|npm|npx|pnpm|yarn|docker|docker-compose|kubectl|supabase|vercel|netlify|firebase|pip3?|python3?|node|cd|mkdir|touch|cp|mv|rm|ls|cat|curl|wget|sudo|apt(-get)?|brew|choco|winget|cargo|rustup|go|code|ssh|scp|chmod|export|set|cmake|make|dotnet|flutter|prisma|crontab|heroku|ollama|wrangler|aws|source|echo|tsc|vite|electron-builder|set-content|add-content|new-item|get-childitem|remove-item|copy-item|move-item|test-path|invoke-webrequest|write-host|start-process)\b\s*\S*/i;
+// PowerShell cmdlets (Verb-Noun, case-sensitive) and cmd.exe built-ins
+const CMDLET_RE = /^[A-Z][a-z]+-[A-Z][A-Za-z]+\b/;
+const CMDEXE_RE = /^(md|rd|dir|del|rmdir|cls|setx|findstr|explorer|xcopy|robocopy|tasklist|taskkill|ipconfig)\b\s*\S*/i;
 const STOP = new Set('the and for with that this from your into then when what have will are you can not use how its set get has was but all any our out one new add run'.split(' '));
 
 export function isCommandLine(line: string): boolean {
   const l = line.trim().replace(/^(\$|>|PS [^>]*>|#)\s+/, '');
   if (!l || l.length > 220) return false;
-  if (!CMD_RE.test(l)) return false;
+  if (!CMD_RE.test(l) && !CMDLET_RE.test(l) && !CMDEXE_RE.test(l)) return false;
   const words = l.split(/\s+/);
+  if (words.length >= 3 && !/[-/\\.=$|&<>:"'@~%]/.test(l) && /\b(the|your|to|a|an|of|first|time|for|in|on|it|you|is|this|that|and|then)\b/i.test(l)) return false; // plain English, not a command
   if (words.length > 3 && /[.!?]$/.test(l) && !/[\\/=-]/.test(l)) return false; // prose sentence
   if (words.length > 14 && !/--|&&|\|/.test(l)) return false;
   return true;

@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { Sidebar, Titlebar, Toast } from './components/Shell';
 import Dashboard from './components/Dashboard';
-import Modals from './components/Modals';
+import Modals, { ConfirmDialog } from './components/Modals';
 import AIPanel from './components/AIPanel';
 import { AboutPage, FavoritesPage, KnowledgePage, MapsPage, SearchPage, SettingsPage } from './components/Pages';
 import { saveNow, useStore } from './lib/store';
@@ -40,7 +40,7 @@ export default function App() {
           {page === 'about' && <AboutPage />}
         </div>
       </div>
-      <AIPanel /><Modals /><Toast />
+      <AIPanel /><Modals /><ConfirmDialog /><Toast />
     </div>
   );
 }

@@ -51,7 +51,7 @@ export default function StepDetails() {
       <div className="d-body">
         {tab === 'details' && (<>
           <div className="d-title">
-            <span className="d-ico"><NodeIcon name={d.icon} size={30} /></span>
+            <span className="d-ico"><NodeIcon name={d.icon} size={24} /></span>
             <input className="inp title" value={d.title} onChange={(e) => set({ title: e.target.value })} />
             <button className="icon-btn" title={editing ? 'Preview' : 'Edit'} onClick={() => setEditing(!editing)}><Pencil size={15} /></button>
           </div>

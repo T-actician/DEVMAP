@@ -50,7 +50,7 @@ export function KnowledgePage() {
 }
 
 function MapCard({ m }: { m: MapDoc }) {
-  const { openMap, favMap, duplicateMap, deleteMap } = useStore(); const p = progressOf(m);
+  const { openMap, favMap, duplicateMap, deleteMap, ask } = useStore(); const p = progressOf(m);
   const techs = [...new Set(m.nodes.flatMap((n) => n.data.techs))];
   return (
     <div className="kcard map" onClick={() => openMap(m.id)}>
@@ -59,7 +59,7 @@ function MapCard({ m }: { m: MapDoc }) {
       <div className="muted small">{m.nodes.filter((n) => n.data.kind === 'step').length} steps · {p.done} done · updated {ago(m.updatedAt)}</div>
       <div className="chips">{techs.slice(0, 5).map((t) => <span className="chip" key={t}>{t}</span>)}</div>
       <div className="row mc-act"><button className="btn sm ghost" onClick={(e) => { e.stopPropagation(); duplicateMap(m.id); }}><Copy size={13} /> Duplicate</button>
-        <button className="btn sm danger ghost" onClick={(e) => { e.stopPropagation(); confirm(`Delete "${m.name}"?`) && deleteMap(m.id); }}><Trash2 size={13} /> Delete</button></div>
+        <button className="btn sm danger ghost" onClick={(e) => { e.stopPropagation(); ask({ title: 'Delete map', message: `Delete “${m.name}”? This cannot be undone.`, confirmLabel: 'Delete', danger: true, onConfirm: () => deleteMap(m.id) }); }}><Trash2 size={13} /> Delete</button></div>
     </div>
   );
 }
@@ -139,13 +139,13 @@ export function SettingsPage() {
 
 export function AboutPage() {
   const [v, setV] = useState('…'); useState(() => { api.version().then(setV); return 0; });
-  const libs = ['Electron', 'React', 'React Flow (@xyflow/react)', 'Zustand', 'Dagre', 'MiniSearch', 'Lucide', 'Vite', 'TypeScript', 'mammoth', 'pdf-parse', 'electron-updater', 'Ollama (optional)'];
   return (
     <div className="page narrow"><Head title="About DEVMAP" sub="Your Intelligence, Mapped." />
-      <section className="panel"><p>Version <b>{v}</b> · 100% free &amp; open source · local-first · no accounts, no API keys, no telemetry.</p>
-        <h3>Built with</h3><div className="chips">{libs.map((l) => <span className="chip" key={l}>{l}</span>)}</div>
+      <section className="panel">
+        <p>DEVMAP is built and maintained by Tactician, a developer in Kenya.<br />If it’s added value to your life, consider supporting its growth.</p>
+        <p className="muted">Version <b>{v}</b> · 100% free &amp; open source · local-first · no accounts, no API keys, no telemetry.</p>
         <h3>Shortcuts</h3><ul className="keys"><li><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Y</kbd> Undo / Redo</li><li><kbd>Ctrl</kbd>+<kbd>S</kbd> Save + version</li><li><kbd>Ctrl</kbd>+<kbd>D</kbd> Duplicate selected step</li><li><kbd>Del</kbd> Delete selection (connections are repaired)</li><li><kbd>Ctrl</kbd>+<kbd>K</kbd> Search</li><li><kbd>Shift</kbd>+drag Box-select</li></ul>
-        <button className="btn ghost" onClick={() => api.openExternal('https://github.com/T-actician/DEVMAP')}><ExternalLink size={14} /> Project on GitHub</button></section></div>
+      </section></div>
   );
 }
-void BookOpen; void download;
+void BookOpen; void download; void ExternalLink;
