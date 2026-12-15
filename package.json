@@ -42,7 +42,8 @@
       {
         "provider": "github",
         "owner": "T-actician",
-        "repo": "DEVMAP"
+        "repo": "DEVMAP",
+        "releaseType": "release"
       }
     ]
   },
