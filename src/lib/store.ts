@@ -87,6 +87,7 @@ interface State {
   assemble(name: string, wfIds: string[], kIds: string[]): void; insertWorkflow(wfId: string): void;
   saveKnowledge(k: Knowledge): void; deleteKnowledge(id: string): void; favKnowledge(id: string): void; linkKnowledge(nodeId: string, kid: string, on: boolean): void;
   capture(a: Analysis, o: { knowledge: boolean; map: 'none' | 'workflow' | 'project' | 'append'; source?: string }): void;
+  resetWorkspace(): void;
   setSettings(p: Partial<Settings>): void; importWorkspace(ws: Workspace): void; log(text: string, color?: string): void;
 }
 
@@ -279,6 +280,11 @@ export const useStore = create<State>((set, get) => {
         if (end) { const inc = edges.filter((e) => e.target === end.id && !seg.nodes.some((n) => n.id === e.source)); edges = edges.filter((e) => !inc.includes(e)); inc.forEach((i) => seg.entries.forEach((t) => edges.push({ ...i, id: uid(), target: t }))); seg.exits.forEach((x) => edges.push({ id: uid(), source: x, target: end.id })); }
         setGraph(autoLayout(nodes, edges), edges); set({ page: 'dashboard', tab: 'map' }); addLog(`Appended ${seg.nodes.length} step(s) to ${cur.name}`, '#22c55e');
       }
+    },
+    resetWorkspace() {
+      const settings = get().ws.settings;
+      set({ ws: { schema: 1, knowledge: [], maps: [], activity: [], settings, activeMapId: null }, past: [], future: [], selIds: [], selEdgeIds: [], page: 'dashboard', tab: 'map', modal: null });
+      get().notify('All data cleared');
     },
     setSettings(p) { patchWs((ws) => ({ ...ws, settings: { ...ws.settings, ...p } })); },
     importWorkspace(ws) { if (ws && ws.schema === 1) { set({ ws, past: [], future: [], selIds: [] }); get().notify('Workspace imported'); } else get().notify('Invalid workspace file'); },
