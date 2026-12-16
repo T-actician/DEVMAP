@@ -115,7 +115,7 @@ export function FavoritesPage() {
 }
 
 export function SettingsPage() {
-  const { ws, setSettings, importWorkspace, notify, update, ask, resetWorkspace } = useStore(); const s = ws.settings;
+  const { ws, setSettings, importWorkspace, notify, update, ask, resetWorkspace, loadSample } = useStore(); const s = ws.settings;
   const [st, setSt] = useState<{ ok: boolean; models: string[]; error?: string } | null>(null);
   const test = async () => { const r = await api.ai.status(s.ollamaUrl); setSt(r); if (r.ok && !s.model && r.models[0]) setSettings({ model: r.models[0] }); };
   const exportAll = () => api.saveFile('devmap-workspace.json', JSON.stringify(ws, null, 2));
@@ -131,7 +131,7 @@ export function SettingsPage() {
           <select className="inp" value={s.model} onChange={(e) => setSettings({ model: e.target.value })}><option value="">(select model)</option>{(st?.models ?? (s.model ? [s.model] : [])).map((m) => <option key={m}>{m}</option>)}</select></div>
         <button className="btn" onClick={test}><RefreshCw size={14} /> Test connection</button>{st && <span className={`pill ${st.ok ? 'ok' : 'warn'}`}>{st.ok ? `Connected · ${st.models.length} model(s)` : 'Not reachable'}</span>}
       </section>
-      <section className="panel"><h3>Data</h3><div className="row"><button className="btn" onClick={exportAll}><Download size={14} /> Export workspace</button><button className="btn" onClick={importAll}><Upload size={14} /> Import workspace</button>{api.isDesktop && <button className="btn ghost" onClick={() => api.openDataFolder()}><FolderOpen size={14} /> Open data folder</button>}<button className="btn ghost" onClick={async () => { await saveNow(); notify('Saved'); }}>Save now</button><button className="btn danger" onClick={() => ask({ title: 'Clear all data', message: 'Delete every project map, workflow and knowledge item? Your settings are kept. Export your workspace first if you may want it back.', confirmLabel: 'Clear all', danger: true, onConfirm: resetWorkspace })}><Trash2 size={14} /> Clear all data</button></div></section>
+      <section className="panel"><h3>Data</h3><div className="row"><button className="btn" onClick={exportAll}><Download size={14} /> Export workspace</button><button className="btn" onClick={importAll}><Upload size={14} /> Import workspace</button>{api.isDesktop && <button className="btn ghost" onClick={() => api.openDataFolder()}><FolderOpen size={14} /> Open data folder</button>}<button className="btn ghost" onClick={async () => { await saveNow(); notify('Saved'); }}>Save now</button><button className="btn ghost" onClick={loadSample}><BookOpen size={14} /> Load beginner guide</button><button className="btn danger" onClick={() => ask({ title: 'Clear all data', message: 'Delete every project map, workflow and knowledge item? Your settings are kept. Export your workspace first if you may want it back.', confirmLabel: 'Clear all', danger: true, onConfirm: resetWorkspace })}><Trash2 size={14} /> Clear all data</button></div></section>
       <section className="panel"><h3>Updates</h3><div className="row"><button className="btn" onClick={() => api.update.check()}><RefreshCw size={14} /> Check for updates</button><span className="muted">{({ idle: '', checking: 'Checking…', available: `Update ${update.info} found, downloading…`, downloading: `Downloading ${update.percent}%`, ready: `Update ${update.info} ready`, latest: 'You are on the latest version', error: 'Update check failed: ' + update.info, dev: update.info } as Record<string, string | undefined>)[update.state]}</span>{update.state === 'ready' && <button className="btn primary" onClick={() => api.update.install()}>Restart &amp; install</button>}</div></section>
     </div>
   );
@@ -148,4 +148,4 @@ export function AboutPage() {
       </section></div>
   );
 }
-void BookOpen; void download; void ExternalLink;
+void download; void ExternalLink;

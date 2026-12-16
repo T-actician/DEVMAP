@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { applyEdgeChanges, applyNodeChanges, reconnectEdge, type Connection, type EdgeChange, type NodeChange } from '@xyflow/react';
 import type { Activity, FlowEdge, FlowNode, Knowledge, MapDoc, NodeKind, Page, Settings, StepData, Workspace } from '../types';
 import { api } from './api';
-import { seedWorkspace } from './seed';
+import { sampleContent, seedWorkspace } from './seed';
 import { autoLayout, SIZE, stepNumbers } from './layout';
 import { blankStep, toKnowledge, toMap, type Analysis } from './analyze';
 import { clone, now, uid } from './util';
@@ -87,7 +87,7 @@ interface State {
   assemble(name: string, wfIds: string[], kIds: string[]): void; insertWorkflow(wfId: string): void;
   saveKnowledge(k: Knowledge): void; deleteKnowledge(id: string): void; favKnowledge(id: string): void; linkKnowledge(nodeId: string, kid: string, on: boolean): void;
   capture(a: Analysis, o: { knowledge: boolean; map: 'none' | 'workflow' | 'project' | 'append'; source?: string }): void;
-  resetWorkspace(): void;
+  resetWorkspace(): void; loadSample(): void;
   setSettings(p: Partial<Settings>): void; importWorkspace(ws: Workspace): void; log(text: string, color?: string): void;
 }
 
@@ -110,6 +110,7 @@ export const useStore = create<State>((set, get) => {
     async init() {
       const saved = await api.load();
       const ws = saved && saved.schema === 1 ? saved : seedWorkspace();
+      ws.settings = { ...seedWorkspace().settings, ...ws.settings };
       if (!ws.maps.find((m) => m.id === ws.activeMapId)) ws.activeMapId = ws.maps.find((m) => m.kind === 'project')?.id ?? ws.maps[0]?.id ?? null;
       set({ ws, loaded: true });
       api.update.onStatus((u) => set({ update: u }));
@@ -286,8 +287,13 @@ export const useStore = create<State>((set, get) => {
       set({ ws: { schema: 1, knowledge: [], maps: [], activity: [], settings, activeMapId: null }, past: [], future: [], selIds: [], selEdgeIds: [], page: 'dashboard', tab: 'map', modal: null });
       get().notify('All data cleared');
     },
+    loadSample() {
+      const { maps, knowledge } = sampleContent();
+      patchWs((ws) => ({ ...ws, maps: [...maps, ...ws.maps], knowledge: [...knowledge, ...ws.knowledge], activeMapId: maps[0].id }));
+      set({ page: 'dashboard', tab: 'map', past: [], future: [], selIds: [], selEdgeIds: [] }); addLog('Loaded the beginner guide', '#27e16b'); get().notify('Beginner guide added');
+    },
     setSettings(p) { patchWs((ws) => ({ ...ws, settings: { ...ws.settings, ...p } })); },
-    importWorkspace(ws) { if (ws && ws.schema === 1) { set({ ws, past: [], future: [], selIds: [] }); get().notify('Workspace imported'); } else get().notify('Invalid workspace file'); },
+    importWorkspace(ws) { if (ws && ws.schema === 1) { ws.settings = { ...seedWorkspace().settings, ...ws.settings }; set({ ws, past: [], future: [], selIds: [] }); get().notify('Workspace imported'); } else get().notify('Invalid workspace file'); },
   };
 });
 

@@ -144,14 +144,14 @@ export default function Dashboard() {
         </div>
       </section>
 
+      <ReactFlowProvider>
       <div className="tabs-row">
         <div className="tabs">
           {([['map', 'Project Map'], ['workflow', 'Workflow View'], ['knowledge', 'Knowledge View']] as const).map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}
         </div>
-        <ReactFlowProvider><Toolbar /></ReactFlowProvider>
+        <Toolbar />
       </div>
 
-      <ReactFlowProvider>
         <div className="workspace">
           <Outline />
           <div className="stage">{tab === 'map' ? <Canvas /> : tab === 'workflow' ? <WorkflowView /> : <KnowledgeView />}</div>
@@ -195,7 +195,7 @@ export default function Dashboard() {
           {ws.activity.slice(0, 4).map((a) => <div className="act" key={a.id}><span className="ts">[{new Date(a.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}]</span> {a.text}</div>)}
         </section>
       </div>
-      {!m && <div className="hint">No active map — create one with “New Project Map”.</div>}
+      {!m && <div className="hint">No active map — create one with “New Project Map”, or <button className="btn sm" onClick={() => useStore.getState().loadSample()}>Load beginner guide</button></div>}
     </div>
   );
 }

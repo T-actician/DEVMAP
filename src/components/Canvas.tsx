@@ -4,7 +4,7 @@ import '@xyflow/react/dist/style.css';
 import { Diamond, Flag, LayoutGrid, MousePointer2, Play, Plus, Type } from 'lucide-react';
 import StepNode from './StepNode';
 import { useActiveMap, useStore } from '../lib/store';
-import { stepNumbers } from '../lib/layout';
+import { SIZE, stepNumbers } from '../lib/layout';
 import type { StepData } from '../types';
 
 const nodeTypes = { devmap: StepNode };
@@ -29,7 +29,16 @@ function Inner() {
     [m?.edges, s.selEdgeIds],
   );
 
-  useEffect(() => { const t = setTimeout(() => rf.fitView({ padding: 0.12, minZoom: 0.7, maxZoom: 1.1, duration: 350 }), 60); return () => clearTimeout(t); }, [m?.id, rf]);
+  useEffect(() => {
+    const t = setTimeout(() => {
+      const list = m?.nodes ?? [];
+      if (list.length > 9) { // long map: start where the work is, readable size
+        const target = list.find((n) => n.id === currentId) ?? list[0]; const sz = SIZE[target.data.kind];
+        rf.setCenter(target.position.x + sz.w / 2, target.position.y + sz.h / 2 + 130, { zoom: 0.9, duration: 350 });
+      } else rf.fitView({ padding: 0.12, minZoom: 0.7, maxZoom: 1.1, duration: 350 });
+    }, 80);
+    return () => clearTimeout(t);
+  }, [m?.id, rf]); // eslint-disable-line
   useEffect(() => {
     if (!s.focusTick) return;
     if (s.focusId) { const n = m?.nodes.find((x) => x.id === s.focusId); if (n) rf.setCenter(n.position.x + 120, n.position.y + 40, { zoom: Math.max(rf.getZoom(), 0.9), duration: 400 }); }

@@ -3,6 +3,7 @@ import type { Node, Edge } from '@xyflow/react';
 export type NodeKind = 'start' | 'step' | 'decision' | 'end' | 'note';
 
 export interface StepLink { label: string; url: string }
+export interface StepCmd { text: string; note: string; shell: 'all' | 'cmd' | 'ps' }
 
 export interface StepData extends Record<string, unknown> {
   kind: NodeKind;
@@ -11,6 +12,7 @@ export interface StepData extends Record<string, unknown> {
   description: string;
   instructions: string[];
   commands: string[];
+  cmdList?: StepCmd[];
   code: string;
   codeLang: string;
   links: StepLink[];
@@ -70,6 +72,7 @@ export interface Settings {
   theme: 'dark' | 'light';
   autosave: boolean;
   useAI: boolean;
+  shell: 'cmd' | 'powershell';
   ollamaUrl: string;
   model: string;
 }
