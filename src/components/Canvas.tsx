@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo } from 'react';
 import { Background, BackgroundVariant, MarkerType, ReactFlow, ReactFlowProvider, useReactFlow, useViewport, type Edge, type Node } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
-import { Diamond, Flag, LayoutGrid, MousePointer2, Play, Plus, Type } from 'lucide-react';
+import { Diamond, Flag, LayoutGrid, Lock, LockOpen, MousePointer2, Play, Plus, Type } from 'lucide-react';
 import StepNode from './StepNode';
 import { useActiveMap, useStore } from '../lib/store';
 import { SIZE, stepNumbers } from '../lib/layout';
@@ -55,12 +55,13 @@ function Inner() {
   const tool = (icon: React.ReactNode, title: string, fn: () => void) => <button className="tool" title={title} onClick={fn}>{icon}</button>;
 
   return (
-    <div className="canvas">
+    <div className={`canvas ${s.locked ? 'locked' : ''}`}>
       <ReactFlow
         nodes={nodes} edges={edges} nodeTypes={nodeTypes}
         onNodesChange={s.onNodesChange as never} onEdgesChange={s.onEdgesChange}
         onConnect={s.onConnect} onReconnect={s.onReconnect} onNodeDragStart={s.onDragStart}
-        onBeforeDelete={onBeforeDelete as never} deleteKeyCode={['Backspace', 'Delete']}
+        onBeforeDelete={onBeforeDelete as never} deleteKeyCode={s.locked ? null : ['Backspace', 'Delete']}
+        nodesDraggable={!s.locked} nodesConnectable={!s.locked} edgesReconnectable={!s.locked}
         onPaneClick={() => s.select(null)}
         fitView fitViewOptions={{ padding: 0.12, minZoom: 0.7, maxZoom: 1.1 }} minZoom={0.2} maxZoom={2} snapToGrid snapGrid={[10, 10]}
         proOptions={{ hideAttribution: true }} defaultEdgeOptions={{ type: 'smoothstep' }}
@@ -68,7 +69,9 @@ function Inner() {
       >
         <Background variant={BackgroundVariant.Dots} gap={22} size={1.3} />
       </ReactFlow>
+      {s.locked && <div className="lockchip"><Lock size={12} /> Locked · drag to move around</div>}
       <div className="palette">
+        <button className={`tool lock ${s.locked ? 'on' : ''}`} title={s.locked ? 'Unlock to move and connect steps' : 'Lock the map: drag freely, nothing moves'} onClick={() => s.setLocked(!s.locked)}>{s.locked ? <Lock size={18} /> : <LockOpen size={18} />}</button>
         {tool(<MousePointer2 size={18} />, 'Select / drag nodes', () => s.select(null))}
         {tool(<Plus size={18} />, 'Add step (after selected)', () => s.insertNode('step', selected))}
         {tool(<Diamond size={18} />, 'Add decision', () => s.insertNode('decision', selected))}
